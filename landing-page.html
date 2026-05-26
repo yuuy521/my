@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创新创业大赛 - 瘦身神奇</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080f;
+    --bg2: #101018;
+    --card-bg: rgba(255,255,255,0.03);
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --g1: #6366f1;
+    --g2: #a855f7;
+    --g3: #06b6d4;
+    --g4: #10b981;
+    --g5: #f59e0b;
+    --g6: #ef4444;
+    --radius: 20px;
+    --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior:smooth; }
+
+  body {
+    font-family: 'Noto Serif SC', 'SimSun', 'STSong', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ===== Particle Canvas ===== */
+  #particles {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ===== Navigation ===== */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    padding: 16px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(8,8,15,0.85);
+    backdrop-filter: blur(20px);
+    padding: 10px 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-logo {
+    font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-links { display:flex; gap:28px; list-style:none; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none; font-size: 0.95rem;
+    transition: color 0.3s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: linear-gradient(90deg, var(--g1), var(--g2));
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ===== Sections ===== */
+  section { position: relative; z-index: 1; padding: 100px 40px; }
+
+  /* ===== Hero ===== */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding-top: 80px;
+  }
+  .hero-badge {
+    display: inline-block; padding: 8px 24px;
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 50px; font-size: 0.9rem; color: var(--g1);
+    backdrop-filter: blur(10px);
+    background: rgba(99,102,241,0.06);
+    margin-bottom: 32px;
+    letter-spacing: 3px;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 7rem); font-weight: 900;
+    line-height: 1.1; margin-bottom: 20px;
+    background: linear-gradient(135deg, #e2e8f0 0%, var(--g1) 40%, var(--g2) 70%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .tagline {
+    font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 300;
+    color: var(--text2); margin-bottom: 12px;
+  }
+  .hero .subtitle {
+    font-size: 1.05rem; color: var(--text3); max-width: 560px;
+    margin-bottom: 48px;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn {
+    padding: 14px 36px; border-radius: 50px; font-size: 1rem;
+    font-family: inherit; cursor: pointer; text-decoration: none;
+    transition: all 0.3s; border: none; display: inline-block;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: #fff; box-shadow: 0 4px 30px rgba(99,102,241,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(99,102,241,0.5); }
+  .btn-outline {
+    background: transparent; color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+
+  /* ===== Section Titles ===== */
+  .section-header { text-align: center; margin-bottom: 64px; }
+  .section-label {
+    display: inline-block; padding: 6px 18px;
+    border: 1px solid rgba(168,85,247,0.25);
+    border-radius: 50px; font-size: 0.85rem; color: var(--g2);
+    backdrop-filter: blur(10px);
+    background: rgba(168,85,247,0.06);
+    margin-bottom: 20px; letter-spacing: 2px;
+  }
+  .section-header h2 {
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .section-header p { color: var(--text2); font-size: 1.05rem; max-width: 600px; margin:0 auto; }
+
+  /* ===== Feature Cards ===== */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 32px; max-width: 1100px; margin: 0 auto;
+  }
+  .feature-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 40px 32px;
+    position: relative; overflow: hidden;
+    transition: var(--transition);
+    backdrop-filter: blur(10px);
+  }
+  .feature-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,255,255,0.15);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top:0; left:0; right:0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .card-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; margin-bottom: 24px;
+    position: relative; z-index: 1;
+  }
+  .card-icon.appearance { background: rgba(99,102,241,0.15); }
+  .card-icon.detail { background: rgba(6,182,212,0.15); }
+  .card-icon.custom { background: rgba(245,158,11,0.15); }
+  .feature-card h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 12px; }
+  .feature-card p { color: var(--text2); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.8; }
+  .card-image-area {
+    width: 100%; height: 180px; border-radius: 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3); font-size: 0.85rem;
+    transition: var(--transition); cursor: pointer;
+    overflow: hidden; position: relative;
+  }
+  .card-image-area:hover { border-color: rgba(255,255,255,0.25); }
+  .card-image-area img {
+    width: 100%; height: 100%; object-fit: cover; position: absolute;
+    top:0; left:0;
+  }
+  .card-image-area .placeholder-text { z-index: 1; transition: opacity 0.3s; }
+  .card-image-area.has-image .placeholder-text { opacity: 0; }
+
+  /* ===== Dashboard Section ===== */
+  .dashboard { background: var(--bg2); }
+  .dashboard-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 28px; max-width: 1100px; margin: 0 auto;
+  }
+  .dash-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 32px;
+    backdrop-filter: blur(10px);
+  }
+  .dash-card.full { grid-column: 1 / -1; }
+  .dash-card h4 { font-size: 0.85rem; color: var(--text3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+  .metric-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .metric {
+    flex: 1; min-width: 120px;
+    background: rgba(255,255,255,0.02); border-radius: 14px; padding: 24px;
+    text-align: center;
+  }
+  .metric .value { font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+  .metric .value.g1 { color: var(--g1); }
+  .metric .value.g3 { color: var(--g3); }
+  .metric .value.g4 { color: var(--g4); }
+  .metric .value.g5 { color: var(--g5); }
+  .metric .label { font-size: 0.85rem; color: var(--text3); margin-top: 6px; }
+  .bar-chart { display:flex; align-items:flex-end; gap:16px; height:160px; padding-top:20px; }
+  .bar {
+    flex:1; border-radius:8px 8px 0 0; position:relative;
+    min-width:0; transition: height 1s ease;
+  }
+  .bar .bar-label { position:absolute; bottom:-28px; left:50%; transform:translateX(-50%); font-size:0.75rem; color:var(--text3); white-space:nowrap; }
+  .bar .bar-val { position:absolute; top:-22px; left:50%; transform:translateX(-50%); font-size:0.8rem; font-weight:600; }
+
+  /* ===== Team Section ===== */
+  .team-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 28px; max-width: 1100px; margin: 0 auto;
+  }
+  .team-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 32px 24px;
+    text-align: center; backdrop-filter: blur(10px);
+    transition: var(--transition);
+  }
+  .team-card:hover { transform:translateY(-6px); border-color:rgba(255,255,255,0.15); }
+  .team-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: #fff; font-weight: 700;
+    position: relative;
+  }
+  .team-avatar::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0);
+  }
+  .team-card:nth-child(2) .team-avatar::after { background: linear-gradient(135deg, var(--g3), var(--g4)); }
+  .team-card:nth-child(3) .team-avatar::after { background: linear-gradient(135deg, var(--g5), var(--g6)); }
+  .team-card:nth-child(4) .team-avatar::after { background: linear-gradient(135deg, #ec4899, var(--g2)); }
+  .team-card h3 { font-size: 1.1rem; margin-bottom: 4px; }
+  .team-card .role { color: var(--g1); font-size: 0.85rem; margin-bottom: 10px; }
+  .team-card .bio { color: var(--text2); font-size: 0.85rem; line-height: 1.7; }
+
+  /* ===== FAQ ===== */
+  .faq { background: var(--bg2); }
+  .faq-list { max-width: 720px; margin: 0 auto; display:flex; flex-direction:column; gap:14px; }
+  .faq-item {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; overflow: hidden;
+    transition: var(--transition);
+  }
+  .faq-item.open { border-color: rgba(99,102,241,0.3); }
+  .faq-q {
+    padding: 22px 28px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center;
+    font-weight: 500; font-size: 1.05rem; user-select: none;
+    transition: color 0.3s;
+  }
+  .faq-q:hover { color: var(--g1); }
+  .faq-arrow {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.4s; flex-shrink: 0;
+    font-size: 0.7rem;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); background: rgba(99,102,241,0.2); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s ease, padding 0.5s ease;
+  }
+  .faq-a-inner {
+    padding: 0 28px 22px; color: var(--text2); font-size: 0.95rem; line-height: 1.8;
+  }
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center; padding: 60px 40px; position: relative; z-index: 1;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  footer p { color: var(--text3); font-size: 0.9rem; }
+  footer .footer-brand {
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ===== Animations ===== */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ===== Parallax ===== */
+  .parallax-bg { will-change: transform; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .features-grid { grid-template-columns: 1fr; max-width: 500px; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .dash-card.full { grid-column: auto; }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    nav { padding: 14px 20px; }
+    nav.scrolled { padding: 10px 20px; }
+    .nav-links { gap: 16px; }
+    .nav-links a { font-size: 0.85rem; }
+    section { padding: 70px 20px; }
+    .bar-chart { height: 120px; gap: 10px; }
+    .metric-row { gap: 12px; }
+    .metric { padding: 16px; }
+    .metric .value { font-size: 1.6rem; }
+  }
+
+  @media (max-width: 560px) {
+    .team-grid { grid-template-columns: 1fr; max-width: 320px; margin:0 auto; }
+    .nav-links { gap: 10px; }
+    .nav-links a { font-size: 0.75rem; }
+    .hero-cta { flex-direction: column; align-items: center; }
+    .btn { width: 100%; max-width: 280px; text-align: center; }
+    .hero h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particle Background -->
+<canvas id="particles"></canvas>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <div class="nav-logo">瘦身神奇</div>
+  <ul class="nav-links">
+    <li><a href="#hero">首页</a></li>
+    <li><a href="#features">产品</a></li>
+    <li><a href="#dashboard">数据</a></li>
+    <li><a href="#team">团队</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="hero">
+  <div class="hero-badge reveal">2026 创新创业大赛</div>
+  <h1 class="reveal reveal-delay-1">瘦身神奇</h1>
+  <p class="tagline reveal reveal-delay-2">科学减重，重塑健康生活</p>
+  <p class="subtitle reveal reveal-delay-2">
+    融合 AI 营养分析与智能运动规划，打造属于你的个性化瘦身体验。已帮助 50,000+ 用户实现健康目标。
+  </p>
+  <div class="hero-cta reveal reveal-delay-3">
+    <a href="#features" class="btn btn-primary">了解更多</a>
+    <a href="#faq" class="btn btn-outline">常见问题</a>
+  </div>
+  <div style="margin-top:80px;" class="reveal reveal-delay-4">
+    <svg width="24" height="40" viewBox="0 0 24 40" style="opacity:0.4; animation: bounce 2s infinite;">
+      <rect x="10" y="0" width="4" height="16" rx="2" fill="currentColor" opacity="0.6"/>
+      <rect x="10" y="20" width="4" height="12" rx="2" fill="currentColor" opacity="0.3"/>
+      <rect x="10" y="36" width="4" height="4" rx="2" fill="currentColor" opacity="0.15"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section id="features">
+  <div class="section-header reveal">
+    <div class="section-label">核心优势</div>
+    <h2>为什么选择瘦身神奇？</h2>
+    <p>从外表到内在，全方位打造专属你的健康方案</p>
+  </div>
+  <div class="features-grid">
+    <!-- Card 1: 外表 -->
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="card-icon appearance">✨</div>
+      <h3>外表可见</h3>
+      <p>实时追踪体态变化，AI 生成你的未来身形预览。每一次进步都清晰可见，让坚持更有动力。</p>
+      <div class="card-image-area" onclick="this.querySelector('input').click()">
+        <span class="placeholder-text">📷 点击上传体态对比图</span>
+        <input type="file" accept="image/*" style="display:none" onchange="loadImage(this)">
+      </div>
+    </div>
+    <!-- Card 2: 细节 -->
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="card-icon detail">🔬</div>
+      <h3>细节入微</h3>
+      <p>精确到每一餐的营养分析，每一组动作的肌肉发力评估。数据驱动，不放过任何一个影响效果的因素。</p>
+      <div class="card-image-area" onclick="this.querySelector('input').click()">
+        <span class="placeholder-text">📊 点击上传营养分析报告</span>
+        <input type="file" accept="image/*" style="display:none" onchange="loadImage(this)">
+      </div>
+    </div>
+    <!-- Card 3: 自定义 -->
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="card-icon custom">🎯</div>
+      <h3>千人千面</h3>
+      <p>基于你的基因、体质和生活习惯，生成独一无二的减重计划。没有千篇一律，只有精准匹配。</p>
+      <div class="card-image-area" onclick="this.querySelector('input').click()">
+        <span class="placeholder-text">🧬 点击上传个性化方案图</span>
+        <input type="file" accept="image/*" style="display:none" onchange="loadImage(this)">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Dashboard ===== -->
+<section class="dashboard" id="dashboard">
+  <div class="section-header reveal">
+    <div class="section-label">数据看板</div>
+    <h2>实时监控你的进步</h2>
+    <p>每一个数字都在讲述你的努力故事</p>
+  </div>
+  <div class="dashboard-grid">
+    <!-- Metrics -->
+    <div class="dash-card reveal reveal-delay-1">
+      <h4>关键指标</h4>
+      <div class="metric-row">
+        <div class="metric">
+          <div class="value g1" data-count="12.5">0</div>
+          <div class="label">本月减重 (kg)</div>
+        </div>
+        <div class="metric">
+          <div class="value g3" data-count="96">0</div>
+          <div class="label">计划完成率 (%)</div>
+        </div>
+        <div class="metric">
+          <div class="value g4" data-count="32">0</div>
+          <div class="label">连续打卡 (天)</div>
+        </div>
+      </div>
+    </div>
+    <!-- Bar Chart -->
+    <div class="dash-card reveal reveal-delay-2">
+      <h4>每日热量消耗 (千卡)</h4>
+      <div class="bar-chart">
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g1), rgba(99,102,241,0.3))" data-height="75%"><span class="bar-val">450</span><span class="bar-label">周一</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g2), rgba(168,85,247,0.3))" data-height="88%"><span class="bar-val">530</span><span class="bar-label">周二</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g3), rgba(6,182,212,0.3))" data-height="62%"><span class="bar-val">370</span><span class="bar-label">周三</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g4), rgba(16,185,129,0.3))" data-height="95%"><span class="bar-val">570</span><span class="bar-label">周四</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g5), rgba(245,158,11,0.3))" data-height="70%"><span class="bar-val">420</span><span class="bar-label">周五</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, #ec4899, rgba(236,72,153,0.3))" data-height="82%"><span class="bar-val">490</span><span class="bar-label">周六</span></div>
+        <div class="bar" style="height:0%; background:linear-gradient(180deg, var(--g1), rgba(99,102,241,0.3))" data-height="58%"><span class="bar-val">350</span><span class="bar-label">周日</span></div>
+      </div>
+    </div>
+    <!-- Progress -->
+    <div class="dash-card reveal reveal-delay-3">
+      <h4>目标进度</h4>
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+          <span>体重目标</span><span style="color:var(--g1)">65%</span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+          <div class="progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:3px;transition:width 1.5s ease;" data-width="65%"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+          <span>体脂率目标</span><span style="color:var(--g3)">48%</span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+          <div class="progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,var(--g3),var(--g4));border-radius:3px;transition:width 1.5s ease;" data-width="48%"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+          <span>肌肉量目标</span><span style="color:var(--g5)">82%</span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+          <div class="progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,var(--g5),var(--g6));border-radius:3px;transition:width 1.5s ease;" data-width="82%"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Ring -->
+    <div class="dash-card reveal reveal-delay-4" style="display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+          <circle class="ring" cx="50" cy="50" r="42" fill="none" stroke="url(#grad1)" stroke-width="6"
+            stroke-dasharray="263.9" stroke-dashoffset="263.9" stroke-linecap="round"
+            data-offset="92.4" transform="rotate(-90 50 50)"/>
+          <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+          <text x="50" y="54" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">65%</text>
+        </svg>
+        <div style="color:var(--text3);font-size:0.8rem;margin-top:8px;">总体完成</div>
+      </div>
+      <div style="text-align:center;">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+          <circle class="ring" cx="50" cy="50" r="42" fill="none" stroke="url(#grad2)" stroke-width="6"
+            stroke-dasharray="263.9" stroke-dashoffset="263.9" stroke-linecap="round"
+            data-offset="21.1" transform="rotate(-90 50 50)"/>
+          <defs><linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+          <text x="50" y="54" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">92%</text>
+        </svg>
+        <div style="color:var(--text3);font-size:0.8rem;margin-top:8px;">用户好评</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Team ===== -->
+<section id="team">
+  <div class="section-header reveal">
+    <div class="section-label">团队成员</div>
+    <h2>张浩和我的团队</h2>
+    <p>一群热爱健康科技的创业者</p>
+  </div>
+  <div class="team-grid">
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--g1),var(--g2))">张</div>
+      <h3>张浩</h3>
+      <div class="role">创始人 & CEO</div>
+      <p class="bio">连续创业者，前字节跳动 AI 产品经理。坚信科技能改变每一个人的生活品质。</p>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--g3),var(--g4))">李</div>
+      <h3>李明远</h3>
+      <div class="role">CTO</div>
+      <p class="bio">清华计算机博士，前 Google Health 工程师。专注 AI + 健康赛道 7 年。</p>
+    </div>
+    <div class="team-card reveal reveal-delay-3">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--g5),var(--g6))">王</div>
+      <h3>王思涵</h3>
+      <div class="role">首席营养师</div>
+      <p class="bio">注册营养师，中国营养学会理事。为 3000+ 用户定制过个性化饮食方案。</p>
+    </div>
+    <div class="team-card reveal reveal-delay-4">
+      <div class="team-avatar" style="background:linear-gradient(135deg,#ec4899,var(--g2))">陈</div>
+      <h3>陈雨桐</h3>
+      <div class="role">产品设计</div>
+      <p class="bio">前 Apple 交互设计师，痴迷于将复杂数据转化为直觉式的用户体验。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq" id="faq">
+  <div class="section-header reveal">
+    <div class="section-label">常见问题</div>
+    <h2>你可能想了解</h2>
+    <p>关于产品和服务的常见疑问</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item reveal reveal-delay-1">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>瘦身神奇适合哪些人群使用？</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">适合 18-55 岁、BMI 在 22-35 之间、希望通过科学方式减重的人群。无论你是健身新手还是有一定运动基础，我们的 AI 都会为你定制专属方案。孕妇及有特殊疾病史的用户请在医生指导下使用。</div></div>
+    </div>
+    <div class="faq-item reveal reveal-delay-2">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>需要配合什么设备使用？</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">基础功能只需一部智能手机即可。进阶功能可搭配智能手表（Apple Watch / 华为 Watch / 小米手环等）获取更精准的心率和运动数据，配合智能体脂秤（推荐品牌：华为、小米、Withings）获取体成分数据。</div></div>
+    </div>
+    <div class="faq-item reveal reveal-delay-3">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>AI 营养分析的数据来源可靠吗？</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">我们的营养数据库基于《中国食物成分表》（第六版）及 USDA 国际食物数据库，涵盖 50,000+ 种常见食材和菜品。AI 视觉识别模型经过百万级食物图片训练，中餐识别准确率达 92% 以上。</div></div>
+    </div>
+    <div class="faq-item reveal reveal-delay-4">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>免费版和专业版有什么区别？</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">免费版包含基础热量记录、每日运动追踪和 3 套通用计划模板。专业版（¥29/月）解锁 AI 个性化计划生成、基因倾向分析、实时营养师咨询和无限量的体型预测渲染。学生认证享 5 折优惠。</div></div>
+    </div>
+    <div class="faq-item reveal reveal-delay-4">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>如何保障用户隐私数据安全？</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">所有健康数据采用 AES-256 加密存储，数据传输全程 HTTPS + mTLS。我们通过了国家信息安全等级保护三级认证。用户可随时导出或彻底删除自己的数据，绝不会将数据用于广告或其他商业用途。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="footer-brand">瘦身神奇</div>
+  <p>2026 创新创业大赛参赛项目 &copy; 张浩团队</p>
+  <p style="margin-top:8px;">科学减重 · 重塑健康</p>
+</footer>
+
+<!-- ===== Scripts ===== -->
+<script>
+// ===== Particle Background =====
+(function(){
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+  const count = 80;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() {
+      this.reset();
+      this.y = Math.random() * h;
+    }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = -10;
+      this.size = Math.random() * 2 + 1;
+      this.speed = Math.random() * 0.5 + 0.2;
+      this.opacity = Math.random() * 0.5 + 0.1;
+    }
+    update() {
+      this.y += this.speed;
+      if (this.y > h + 10) { this.reset(); this.y = -10; }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(99,102,241,${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < count; i++) particles.push(new Particle());
+
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(99,102,241,${0.06 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== Navbar Scroll =====
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== Reveal on Scroll =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ===== Animate numbers & bars on scroll =====
+let dashboardAnimated = false;
+const dashObserver = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting && !dashboardAnimated) {
+    dashboardAnimated = true;
+    // Count-up numbers
+    document.querySelectorAll('.metric .value[data-count]').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.textContent.includes('%') ? '%' : '';
+      let current = 0;
+      const step = target / 50;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = Number.isInteger(target) ? Math.round(current) + suffix : current.toFixed(1) + suffix;
+      }, 30);
+    });
+    // Animate bars
+    document.querySelectorAll('.bar[data-height]').forEach(bar => {
+      setTimeout(() => { bar.style.height = bar.dataset.height; }, 200);
+    });
+    // Animate progress fills
+    document.querySelectorAll('.progress-fill[data-width]').forEach(fill => {
+      setTimeout(() => { fill.style.width = fill.dataset.width; }, 400);
+    });
+    // Animate rings
+    document.querySelectorAll('.ring[data-offset]').forEach(ring => {
+      setTimeout(() => { ring.style.strokeDashoffset = ring.dataset.offset; }, 600);
+    });
+  }
+}, { threshold: 0.3 });
+const dashSection = document.querySelector('.dashboard');
+if (dashSection) dashObserver.observe(dashSection);
+
+// ===== FAQ Accordion =====
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const wasOpen = item.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  // Toggle clicked (if wasn't open)
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ===== Card Image Upload =====
+function loadImage(input) {
+  const area = input.parentElement;
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    // Remove existing image
+    const existing = area.querySelector('img');
+    if (existing) existing.remove();
+    const img = document.createElement('img');
+    img.src = e.target.result;
+    area.appendChild(img);
+    area.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===== Parallax on scroll =====
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  document.querySelectorAll('section').forEach(sec => {
+    const speed = 0.03;
+    const y = scrolled * speed;
+    // Subtle parallax on section backgrounds
+    if (sec.classList.contains('hero')) {
+      const h1 = sec.querySelector('h1');
+      if (h1) h1.style.transform = `translateY(${scrolled * 0.15}px)`;
+    }
+  });
+});
+</script>
+</body>
+</html>
